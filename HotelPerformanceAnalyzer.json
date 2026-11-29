@@ -1,0 +1,244 @@
+{
+  "name": "Invoice",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "731060e5-f527-410b-8c39-200bf0e8560e",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1YaNKAZr3RdfrY0MR988IpAKu0wkQyebZX0RtpkrWts8/edit?gid=1745609522#gid=1745609522",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1YaNKAZr3RdfrY0MR988IpAKu0wkQyebZX0RtpkrWts8/edit?gid=1745609522#gid=1745609522",
+          "mode": "url"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRange"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "e99b64d4-ffdb-449d-a750-3a1f2c8a9623",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "s97wtaAhOfCKkRzx",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0392e3ac-901e-49bd-8172-fbb9f82bcbdd",
+              "leftValue": "={{ $json.brandname }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "12f15065-2c39-4d3e-bf8e-36f408558cc5",
+              "leftValue": "={{ $json.revenue }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "0aef89c3-25e1-48a0-9b21-7c65c96e9cee",
+              "leftValue": "={{ $json['Boss Gmail'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "fbea260d-21ea-4820-94ed-18e05ba7b0d3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.values() }}",
+        "options": {
+          "systemMessage": "You are a hotel performance analyst.\n\nAnalyze the following hotel:\n\nHotel name: {{ $json.hotel_name }}\nOwner email: {{ $json.email }}\nPerformance score: {{ $json.score }}\nRevenue: {{ $json.revenue }}\n\nClassification rule:\n- If the performance score is 85 or higher, classify the hotel as \"Doing Well\".\n- If the performance score is below 85, classify the hotel as \"Needs Improvement\".\n\nInstructions:\n1. Apply the classification rule exactly.\n2. Only use the supplied data.\n3. Do not invent industry averages, occupancy rates, customer reviews, financial targets, operating costs, or market comparisons.\n4. Treat the performance score as a general performance score. Do not assume it represents occupancy or guest satisfaction.\n5. Mention revenue as a reported value only. Do not call it high or low because no revenue target is provided.\n6. Write a concise, personalized email for the hotel.\n7. If the hotel needs improvement, provide two practical general recommendations.\n8. Return only the email—do not include additional analysis or category definitions.\n\nUse this format:\n\nTo: [owner email]\nSubject: Performance Summary for [hotel name]\n\nDear Management Team at [hotel name],\n\nPerformance category: [Doing Well or Needs Improvement]\n\n[Explain the classification using the performance score and mention the reported revenue.]\n\n[Give encouragement if doing well, or two practical recommendations if improvement is needed.]\n\nBest regards,\nThe Hotel Analytics Team"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        -81.5
+      ],
+      "id": "2149d070-2bb6-4003-9a68-aa15494e2a8b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        128
+      ],
+      "id": "a627bbd4-4eae-4a68-a4be-0aab5aacb289",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4Q7wUpBgZE8tnBC6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('If').item.json['Boss Gmail'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        -80
+      ],
+      "id": "c0b26b59-2322-41cc-81cc-1332cb568e67",
+      "name": "Send a message",
+      "webhookId": "4f564cfb-4266-4ae9-8011-230ae7ede910",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "75tICgYGTHAhu0ai",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8b7ac6d0-47f9-4efc-8050-820c62350723",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c84df55246736659a56cadfa70a55bc8c3b6a689cd8ef8403c8df1e2ce7f7f7e"
+  },
+  "nodeGroups": [],
+  "id": "xLD0xxsPJxlcYZSv",
+  "tags": []
+}
